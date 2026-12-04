@@ -1,6 +1,7 @@
 ---
 tags:
   - OSCP
+  - SQLi
   - webshell
   - RCE
   - File upload
