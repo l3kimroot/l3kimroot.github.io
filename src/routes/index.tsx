@@ -37,6 +37,10 @@ const WRITEUPS = "https://two-writers.vercel.app/";
 const XSS_WRITEUP = "https://two-writers.vercel.app/writeups/cluttr.skdevonline.in";
 const OAUTH_WRITEUP = "https://rootnotes.vercel.app/writeups/Improper%20Authorization";
 
+const CVE_WRITEUP = "https://rootnotes.vercel.app/writeups/peazip-os-command-injection";
+const CVE_NVD = "https://nvd.nist.gov/vuln/detail/CVE-2026-105050";
+const CVE_COAUTHOR = "https://iraitzaristi.github.io";
+
 const findings = [
   {
     title: "OAuth DCR → Account Takeover",
@@ -84,15 +88,6 @@ const findings = [
   },
 ];
 
-const journey = [
-  ["SMR", "Sistemas Microinformáticos y Redes"],
-  ["SMR", "Dominar redes TCP/IP y Linux"],
-  ["Lab", "Laboratorios de hacking y red team"],
-  ["Lab", "Automatización en Python, Bash y PowerShell"],
-  ["Real", "Primeros hallazgos en entornos reales"],
-  ["Actual", "Estudiante de ASIR"],
-];
-
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -126,9 +121,62 @@ function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
+function RecentAside() {
+  const itemClass =
+    "group block border-l border-border py-1.5 pl-3 transition-colors hover:border-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon";
+  const kindClass = "block font-mono text-[0.6rem] uppercase tracking-[0.18em] text-faint";
+  const titleClass =
+    "mt-1 block font-mono text-xs leading-snug text-muted-foreground transition-colors group-hover:text-foreground";
+  return (
+    <aside
+      aria-label="Reciente"
+      className="writeup-theme fixed right-6 top-1/2 z-30 hidden w-44 -translate-y-1/2 2xl:block"
+    >
+      <p className="eyebrow mb-4">Reciente</p>
+      <ul className="space-y-1.5">
+        <li>
+          <Link
+            to="/ctf/$platform/$slug"
+            params={{ platform: "vulnhub", slug: "darkhole-2" }}
+            className={itemClass}
+          >
+            <span className={kindClass}>CTF</span>
+            <span className={titleClass}>DarkHole 2</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/ctf/$platform/$slug"
+            params={{ platform: "otros", slug: "prisionbreak" }}
+            className={itemClass}
+          >
+            <span className={kindClass}>CTF</span>
+            <span className={titleClass}>PrisionBreak</span>
+          </Link>
+        </li>
+        <li>
+          <a href="#cve" className={itemClass}>
+            <span className={kindClass}>CVE</span>
+            <span className={titleClass}>PeaZip OS Command Injection</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+  );
+}
+
 function Index() {
   const [tab, setTab] = useState(0);
   const [showTerminal, setShowTerminal] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   const f = findings[tab] ?? findings[0];
   if (!f) return null;
 
@@ -140,44 +188,129 @@ function Index() {
           <a href="#" className="text-sm tracking-wide">
             Mikel <span className="neon-text">Olabe</span>
           </a>
-          <nav className="hidden gap-8 md:flex">
-            <a
-              href="#work"
-              className="text-xs uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Hallazgos
-            </a>
-            <Link
-              to="/ctf"
-              className="text-xs uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              CTF
-            </Link>
-            {[
-              ["Trayectoria", "#journey"],
-              ["Write-ups", WRITEUPS],
-            ].map(([l, h]) => (
+
+          <div className="flex items-center gap-8">
+            <nav className="hidden gap-8 md:flex">
               <a
-                key={l}
-                href={h}
+                href="#work"
                 className="text-xs uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
               >
-                {l}
+                Hallazgos
               </a>
-            ))}
-          </nav>
-          <Link
-            to="/ctf"
-            className="text-xs text-muted-foreground transition-colors hover:text-neon md:hidden"
-          >
-            CTF
-          </Link>
-          <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-            <span className="neon-dot h-1.5 w-1.5 rounded-full" />
-            Hunting
+              <a
+                href="#cve"
+                className="text-xs uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                CVE
+              </a>
+              <Link
+                to="/ctf"
+                className="text-xs uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                CTF
+              </Link>
+            </nav>
+            <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
+              <span className="neon-dot h-1.5 w-1.5 rounded-full" />
+              Hunting
+            </div>
           </div>
         </div>
       </header>
+
+      <RecentAside />
+
+      {/* Botón de menú: grande, abajo a la izquierda */}
+      {!menuOpen && (
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-controls="main-menu"
+          aria-label="Abrir menú"
+          className="fixed left-5 top-36 z-40 inline-flex h-12 w-12 items-center justify-center rounded-md border border-border bg-background/50 text-foreground backdrop-blur-sm transition-colors hover:border-neon hover:text-neon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon md:left-8"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      )}
+
+      {/* Fondo oscuro: cierra al pulsar fuera */}
+      {menuOpen && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={() => setMenuOpen(false)}
+          className="animate-in fade-in fixed inset-0 z-40 cursor-default bg-background/70 backdrop-blur-sm duration-200"
+        />
+      )}
+
+      {/* Panel lateral (drawer) que entra desde la izquierda */}
+      <div
+        id="main-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú"
+        inert={!menuOpen}
+        className={`fixed inset-y-0 left-0 z-50 flex w-1/4 min-w-[18rem] max-w-[90vw] flex-col border-r border-border bg-background/95 backdrop-blur-md transition-transform duration-300 ease-out ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between px-6 py-5">
+          <span className="text-sm tracking-wide">
+            Mikel <span className="neon-text">Olabe</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Cerrar menú"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6 18 18M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="Menú principal" className="mt-6 flex flex-col px-5">
+          <p className="eyebrow mb-4 px-4">Navegación</p>
+          <Link
+            to="/ctf"
+            onClick={() => setMenuOpen(false)}
+            className="group flex items-center justify-between rounded px-4 py-3.5 text-sm uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            CTF
+            <Arrow className="text-faint transition-transform group-hover:translate-x-1 group-hover:text-neon" />
+          </Link>
+          <a
+            href={WRITEUPS}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="group flex items-center justify-between rounded px-4 py-3.5 text-sm uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            Write-ups
+            <Arrow className="text-faint transition-transform group-hover:translate-x-1 group-hover:text-neon" />
+          </a>
+        </nav>
+      </div>
 
       {/* Hero */}
       <section className="relative flex min-h-screen flex-col justify-between px-8 pb-12 pt-28 md:px-14">
@@ -213,6 +346,70 @@ function Index() {
       </section>
 
       <main className="mx-auto max-w-6xl px-8">
+        {/* CVE */}
+        <section id="cve" className="py-28">
+          <Reveal>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+              <p className="eyebrow">CVE</p>
+              <p className="font-mono text-xs text-faint">Publicado</p>
+            </div>
+
+            <article className="border-t border-border pt-10">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 font-mono text-xs">
+                <span className="rounded-full border border-neon/40 px-3 py-1 text-neon">
+                  CVE-2026-105050
+                </span>
+                <span className="inline-flex items-center gap-2 text-faint">
+                  <span className="neon-dot h-1.5 w-1.5 rounded-full" />
+                  Severidad alta
+                </span>
+                <span className="text-faint">PeaZip · &lt; v11.3.0</span>
+              </div>
+
+              <h2 className="mt-6 text-2xl font-medium leading-tight text-foreground md:text-[1.7rem]">
+                PeaZip OS Command Injection
+              </h2>
+
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                Inyección de comandos en PeaZip (versiones anteriores a la v11.3.0): un nombre de
+                archivo manipulado permite ejecutar comandos arbitrarios con los privilegios del
+                usuario que ejecuta la aplicación.
+              </p>
+
+              <p className="mt-5 text-sm text-muted-foreground">
+                Colaboré en el descubrimiento (≈30 %) junto a{" "}
+                <a
+                  href={CVE_COAUTHOR}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-neon hover:decoration-neon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon"
+                >
+                  iraitzaristi
+                </a>
+                .
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <Button asChild>
+                  <a href={CVE_WRITEUP} target="_blank" rel="noreferrer">
+                    Leer el write-up
+                    <Arrow />
+                  </a>
+                </Button>
+                <a
+                  href={CVE_NVD}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-neon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon"
+                >
+                  Registro oficial (NVD)
+                  <Arrow className="transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+            </article>
+          </Reveal>
+        </section>
+
         {/* Featured */}
         <section id="featured" className="py-28">
           <Reveal>
@@ -385,25 +582,6 @@ function Index() {
                 <Arrow className="transition-transform group-hover:translate-x-1" />
               </span>
             </a>
-          </Reveal>
-        </section>
-
-        {/* Journey */}
-        <section id="journey" className="py-32">
-          <Reveal>
-            <p className="eyebrow mb-16">Trayectoria</p>
-            <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
-              {journey.map(([y, t], i) => (
-                <div key={t} className="relative pl-7">
-                  <span
-                    className={`absolute left-0 top-1 h-2 w-2 rounded-full ${i === journey.length - 1 ? "neon-dot" : "bg-faint"}`}
-                  />
-                  <span className="absolute left-[3.5px] top-5 h-10 w-px bg-border" />
-                  <p className="text-xs text-faint">{y}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{t}</p>
-                </div>
-              ))}
-            </div>
           </Reveal>
         </section>
       </main>
